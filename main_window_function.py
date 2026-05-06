@@ -791,8 +791,8 @@ class MainWindow(QMainWindow):
             self.min_resolution = None
             self.mapping_exists = False
             self.mapping_coefficients = (None, None)
-            self.ui.start_mono_pos_label.setText(">=0")
-            self.ui.end_mono_pos_label.setText("<=42000")
+            self.ui.start_mono_pos_label.setText(">=-250000")
+            self.ui.end_mono_pos_label.setText("<=750000")
 
     def toggle_input_mode(self, use_wavelength):
         """toggle step size from using steps (textbox) or wavelength (spinbox) as input"""
@@ -823,7 +823,7 @@ class MainWindow(QMainWindow):
             self.ui.unit_label_3.setText("step")
             self.ui.unit_label_4.setText("step")
             self.toggle_input_mode(use_wavelength=False)
-            self.ui.position_limit_label.setText("0 <= step <= 42000")
+            self.ui.position_limit_label.setText("-250K <= step <= 750K")
 
     def validate_mono_parameters(self, step_start, step_end, step_size, test_num):
         """validate monochromator parameters to fit within safety limits"""
@@ -839,18 +839,18 @@ class MainWindow(QMainWindow):
         if step_start > step_end:
             self.mono_and_power_meter_log("Start position cannot be greater than end position.")
             return False
-        if step_end > 42000:
-            self.mono_and_power_meter_log("End position must be 42000 or less.")
+        if step_end > 250000:
+            self.mono_and_power_meter_log("End position must be 250000 or less.")
             return False
         return True
 
     def validate_x_values(self):
-        """Check that x_values are all integers within [0, 42000]"""
+        """Check that x_values are all integers within [-250000, 750000]"""
         if not hasattr(self, "x_values"):
             self.mono_and_power_meter_log("x_values not defined.")
             return False
 
-        invalid = [x for x in self.x_values if not isinstance(x, int) or x < -10000 or x > 42000]
+        invalid = [x for x in self.x_values if not isinstance(x, int) or x < -250000 or x > 750000]
 
         if invalid:
             self.mono_and_power_meter_log(f"Invalid x_values: {invalid}")
@@ -905,8 +905,8 @@ class MainWindow(QMainWindow):
             wavelengths = [a * s + b for s in unique_steps]
 
             # check if steps are within range
-            if any(step < -10000 or step > 42000 for step in unique_steps):
-                self.mono_and_power_meter_log("Computed step out of range (0 to 42000).")
+            if any(step < -250000 or step > 750000 for step in unique_steps):
+                self.mono_and_power_meter_log("Computed step out of range (-250000 to 750000).")
                 return False
 
             # save to attributes
@@ -1015,7 +1015,7 @@ class MainWindow(QMainWindow):
             self.ui.powermeter_unit_label.setText(f"{power_meter_unit}")
 
             # double check the parameters are correct range
-            invalid_steps = [s for s in self.x_values if s < -10000 or s > 42000]
+            invalid_steps = [s for s in self.x_values if s < -250000 or s > 750000]
             if invalid_steps:
                 self.mono_and_power_meter_log(f"Invalid steps detected: {invalid_steps}")
                 return
@@ -1322,7 +1322,7 @@ class MainWindow(QMainWindow):
         # Get mono motor position:
         mono_pos = self.mono.get_motor_position()
         # for testing purpose----------------:
-        # mono_pos = random.randint(0, 42000)
+        # mono_pos = random.randint(-250000, 750000)
         # -----------------------------------
         # Check if mapping exists to convert step to wavelength
         if self.mapping_exists:
@@ -1372,7 +1372,7 @@ class MainWindow(QMainWindow):
                 return
 
         # if position within range send motor to absolute position
-        if isinstance(position, int) and -10000 <= position <= 42000:
+        if isinstance(position, int) and -250000 <= position <= 750000:
             try:
                 # Get current position of the motor
                 current_pos = self.mono.get_motor_position()
@@ -1386,7 +1386,7 @@ class MainWindow(QMainWindow):
             except Exception as e:
                 self.mono_and_power_meter_log(f"Failed to move motor: {e}")
         else:
-            self.mono_and_power_meter_log("Target step must be between -10000 and 42000.")
+            self.mono_and_power_meter_log("Target step must be between -250000 and 750000.")
             return
 
     def ui_check_motor_limit(self):
